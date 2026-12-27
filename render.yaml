@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: amigo-invisible-reyes
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: amigo-invisible-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+databases:
+  - name: amigo-invisible-db
+    databaseName: amigo_invisible_db_lru1
+    user: amigo_invisible_db_lru1_user
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "16"
