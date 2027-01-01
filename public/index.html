@@ -999,7 +999,6 @@
       gap: 10px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
     }
-
     .qr-box {
       width: 200px;
       height: 200px;
@@ -1998,8 +1997,7 @@
         } catch (err) {
           const errName = (err && err.name) || 'Error';
           if (errName === 'SecurityError' || errName === 'NotSupportedError' || errName === 'InvalidStateError') {
-            return { ok: false, unsupported: true, reason: errName };
-          }
+            return { ok: false, unsupported: true, reason: errName };          }
           return { ok: false, cancelled: errName === 'NotAllowedError', reason: errName };
         }
       }
