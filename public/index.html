@@ -1,12 +1,2991 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#14332b"><title>Amigo Invisible · Reyes Magos</title><script src="https://cdn.tailwindcss.com"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><script>tailwind.config={theme:{extend:{colors:{crema:'#FAF6EE',cremaOsc:'#F0E7D5',pino:'#14332B',pinoClaro:'#1E4A3E',dorado:'#C59B3B',doradoClaro:'#DFBC64',burdeos:'#6B1F2C'},fontFamily:{sans:['Inter','sans-serif'],serif:['Playfair Display','Georgia','serif'},boxShadow:{soft:'0 10px 30px -10px rgba(20,51,43,.12)',gold:'0 6px 20px -4px rgba(197,155,59,.35)'}}}};</script><style>body{background:radial-gradient(circle at 50% 0%,#fffdf8 0,#faf6ee 55%,#f0e7d5 100%);min-height:100vh}.hidden{display:none!important}button:disabled{opacity:.5;cursor:not-allowed}</style></head>
-<body class="font-sans text-pino"><div id="toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92%] px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 border bg-pino text-doradoClaro border-dorado/60"><span id="toast-icon">✓</span><span id="toast-message"></span></div>
-<header class="max-w-3xl mx-auto px-5 pt-9 pb-5 text-center"><div class="text-3xl mb-2">✦ 🎁 ✦</div><p class="uppercase tracking-[.25em] text-xs font-semibold text-dorado">Edición Reyes Magos</p><h1 class="font-serif text-4xl sm:text-5xl mt-2">Amigo Invisible</h1><p class="text-sm text-pino/60 mt-3">Un regalo, una sorpresa y un poquito de magia.</p></header>
-<main class="max-w-2xl mx-auto px-4 pb-12">
-<section id="view-create" class="bg-white/90 rounded-3xl border border-dorado/25 shadow-soft p-6 sm:p-8"><div class="w-12 h-1 bg-dorado rounded-full mb-5"></div><h2 class="font-serif text-2xl">Crea tu sorteo</h2><p class="text-sm text-pino/65 mt-2 mb-6">Añade los nombres del grupo. Cada persona podrá ver únicamente su propio resultado desde su dispositivo.</p><label for="group-name-input" class="block text-sm font-semibold mb-2">Nombre del grupo (opcional)</label><input id="group-name-input" maxlength="60" placeholder="Ej. Reyes 2027" class="w-full rounded-xl border border-pino/15 bg-crema px-4 py-3 outline-none focus:border-dorado mb-6"><div class="flex items-center justify-between mb-3"><label class="font-semibold">Participantes <span id="participant-count" class="text-sm font-normal text-pino/50">(0 / 100)</span></label><span class="text-xs text-pino/50">Mínimo 3</span></div><div class="flex gap-2"><input id="participant-input" maxlength="40" placeholder="Escribe un nombre" class="min-w-0 flex-1 rounded-xl border border-pino/15 px-4 py-3 outline-none focus:border-dorado"><button id="btn-add-participant" class="rounded-xl bg-pino text-white px-5 font-semibold hover:bg-pinoClaro">Añadir</button></div><p class="text-xs text-pino/50 mt-2">Pulsa Enter para añadir rápido.</p><div id="participants-list-container" class="mt-4 min-h-14"><p id="empty-list-msg" class="text-sm text-pino/45 py-3">Aún no hay participantes. ¡Añade el primero!</p><ul id="participants-list" class="flex flex-wrap gap-2"></ul></div><button id="btn-create-draw" disabled class="w-full mt-6 rounded-xl bg-dorado text-pino font-bold py-3.5 hover:bg-doradoClaro shadow-gold">Crear sorteo <span aria-hidden="true">→</span></button></section>
-<section id="view-ready" class="hidden bg-white rounded-3xl border border-dorado/25 shadow-soft p-6 sm:p-8"><div class="text-4xl mb-3">✨</div><h2 class="font-serif text-2xl">¡Sorteo preparado!</h2><p id="ready-group-subtitle" class="text-sm text-pino/60 mt-2"></p><p class="text-sm leading-6 mt-4">El sorteo se ha guardado de forma segura. Comparte el enlace para que cada persona acceda y descubra su resultado.</p><label class="block text-sm font-semibold mt-6 mb-2" for="share-link-input">Enlace del grupo</label><div class="flex gap-2"><input id="share-link-input" readonly class="min-w-0 flex-1 rounded-xl border bg-crema px-3 py-3 text-sm"><button id="btn-copy-link" class="rounded-xl bg-pino text-white px-4 text-sm font-semibold">Copiar enlace</button></div><button id="btn-open-group" class="w-full mt-4 rounded-xl bg-dorado text-pino font-bold py-3">Abrir mi grupo</button></section>
-<section id="view-group" class="hidden"><div class="bg-white rounded-3xl border border-dorado/25 shadow-soft p-6 sm:p-8"><div class="flex items-center justify-between gap-3"><span class="text-xs uppercase tracking-widest text-dorado font-bold">✦ Reyes Magos ✦</span><span id="group-badge" class="text-xs bg-cremaOsc rounded-full px-3 py-1"></span></div><h2 id="group-title" class="font-serif text-3xl mt-5">¿Quién eres?</h2><p id="group-instruction" class="text-sm text-pino/60 mt-2">Pulsa tu nombre para descubrir a quién te ha tocado regalar.</p><div id="device-lock-banner" class="hidden mt-5 rounded-xl bg-cremaOsc p-4 text-sm">🔒 Este dispositivo está vinculado a <strong id="banner-my-name"></strong>. Los demás nombres están bloqueados por privacidad.</div><div id="participants-grid" class="grid sm:grid-cols-2 gap-3 mt-6"></div><div class="border-t border-pino/10 mt-7 pt-5"><button data-open-organizer class="text-sm text-pino/55 underline">Opciones de organizador</button><div class="mt-3 flex gap-2"><input id="group-share-link" readonly class="min-w-0 flex-1 text-xs bg-crema rounded-lg px-3 py-2"><button id="btn-group-copy-link" class="text-xs font-semibold text-pino underline">Copiar</button></div></div></div></section></main>
-<div id="modal-confirm" class="hidden fixed inset-0 z-40 bg-pino/60 items-center justify-center p-4"><div class="bg-white rounded-3xl p-7 max-w-sm w-full shadow-xl"><h3 class="font-serif text-2xl">¿Seguro que eres <span id="confirm-name"></span>?</h3><p class="text-sm text-pino/60 mt-3">Este dispositivo quedará vinculado únicamente a <strong id="confirm-name-2"></strong>. Verifica tu identidad con la seguridad de tu dispositivo.</p><button id="btn-confirm-yes" class="w-full bg-pino text-white rounded-xl py-3 mt-6 font-semibold">Sí, soy yo y quiero verlo</button><button id="btn-confirm-cancel" class="w-full py-3 text-sm text-pino/60">Cancelar</button></div></div>
-<div id="modal-reveal" class="hidden fixed inset-0 z-40 bg-pino/70 items-center justify-center p-4"><div class="bg-crema rounded-3xl p-8 max-w-sm w-full text-center shadow-xl"><div class="text-4xl mb-3">🎁</div><p class="text-sm text-dorado font-semibold">Hola, <span id="reveal-giver"></span></p><h3 class="font-serif text-2xl mt-4">Tu Amigo Invisible es</h3><p id="reveal-receiver" class="font-serif text-3xl text-pino mt-4"></p><p class="text-xs text-pino/55 mt-5">Recuerda que solo tú puedes ver este resultado. ¡Guarda bien el secreto!</p><button id="btn-reveal-close" class="w-full bg-pino text-white rounded-xl py-3 mt-6 font-semibold">Entendido, cerrar</button></div></div>
-<div id="modal-organizer" class="hidden fixed inset-0 z-40 bg-pino/60 items-center justify-center p-4"><div class="bg-white rounded-3xl p-7 max-w-sm w-full shadow-xl"><div class="flex justify-between"><h3 class="font-serif text-2xl">Opciones de organizador</h3><button id="btn-close-organizer" aria-label="Cerrar">✕</button></div><p class="text-sm text-pino/60 mt-4">Puedes cerrar la sesión de este dispositivo para volver a la lista de participantes. La protección registrada de cada nombre se conserva.</p><button id="btn-release-device" class="w-full bg-pino text-white rounded-xl py-3 mt-6 font-semibold">Liberar este dispositivo</button></div></div>
-<footer class="text-center text-xs text-pino/45 px-4 pb-7">Amigo Invisible · Reyes Magos · Los resultados se protegen en el servidor y con la seguridad de tu dispositivo.</footer><script type="module" src="/app.js"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amigo Invisible - Edición Reyes Magos</title>
+  <!-- Google Fonts: Plus Jakarta Sans e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Librería real para generar códigos QR escaneables por cualquier cámara -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #03050a;
+      --surface: rgba(8, 12, 22, 0.56);
+      --surface-elevated: rgba(12, 18, 32, 0.68);
+      --surface-solid: #080c15;
+      --surface-hover: rgba(18, 26, 44, 0.72);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --border-soft: rgba(255, 255, 255, 0.06);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-dark: #64748b;
+      --coral: #ff5a36;
+      --coral-light: #ff7a45;
+      --amber: #ffb347;
+      --gold: #f5c542;
+      --violet: #7c6cf0;
+      --cyan: #38bdf8;
+      --success: #34d399;
+      --danger: #f43f5e;
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 22px 14px 52px;
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fondo atmosférico: malla de puntos/cuadrícula con máscara radial */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px, 48px 48px, 24px 24px;
+      mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 35%, #000 35%, transparent 100%);
+    }
+
+    /* Micro-estrellas doradas sutiles de Reyes Magos */
+    .bg-stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 215, 130, 0.55) 50%, transparent 100%),
+        radial-gradient(1px 1px at 82% 14%, rgba(255, 224, 150, 0.45) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 68% 32%, rgba(255, 200, 95, 0.42) 50%, transparent 100%),
+        radial-gradient(1px 1px at 26% 64%, rgba(255, 224, 150, 0.35) 50%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 90% 72%, rgba(255, 215, 130, 0.4) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 8% 82%, rgba(255, 200, 95, 0.38) 50%, transparent 100%);
+      animation: starsBreath 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes starsBreath {
+      0% { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    /* Orbes ambientales animados muy lentamente */
+    .bg-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.4;
+      will-change: transform;
+    }
+
+    .orb-coral {
+      width: 540px;
+      height: 540px;
+      top: -120px;
+      left: -110px;
+      background: radial-gradient(circle, var(--coral), rgba(255, 122, 69, 0.45) 55%, transparent 75%);
+      animation: floatCoral 24s ease-in-out infinite alternate;
+    }
+
+    .orb-cyan {
+      width: 500px;
+      height: 500px;
+      top: 4%;
+      right: -130px;
+      background: radial-gradient(circle, var(--cyan), rgba(56, 189, 248, 0.35) 55%, transparent 75%);
+      animation: floatCyan 28s ease-in-out infinite alternate;
+    }
+
+    .orb-violet {
+      width: 580px;
+      height: 580px;
+      bottom: -160px;
+      left: 26%;
+      background: radial-gradient(circle, var(--violet), rgba(108, 92, 231, 0.35) 55%, transparent 75%);
+      animation: floatViolet 32s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatCoral {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(65px, 45px) scale(1.1); }
+    }
+
+    @keyframes floatCyan {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-55px, 60px) scale(1.08); }
+    }
+
+    @keyframes floatViolet {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -50px) scale(1.12); }
+    }
+
+    /* Marco principal tipo cristal esmerilado oscuro */
+    .browser-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      background: linear-gradient(145deg, rgba(14, 20, 34, 0.62), rgba(4, 7, 14, 0.76));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top-color: rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius-xl);
+      box-shadow:
+        0 34px 96px rgba(0, 0, 0, 0.78),
+        0 1px 0 rgba(255, 255, 255, 0.14) inset,
+        0 -1px 0 rgba(255, 255, 255, 0.04) inset;
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      overflow: hidden;
+    }
+
+    /* Barra superior tipo ventana */
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(4, 7, 14, 0.55);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .address-bar {
+      flex: 1;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .address-bar::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      flex-shrink: 0;
+    }
+
+    .bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .bar-org-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .bar-org-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .bar-org-btn[aria-pressed="true"] {
+      background: rgba(255, 179, 71, 0.12);
+      border-color: rgba(255, 179, 71, 0.42);
+      color: #fde68a;
+    }
+
+    /* Navegación interior */
+    .app-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--coral), var(--amber));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(255, 179, 71, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.25) inset;
+    }
+
+    .brand-icon svg {
+      animation: starTwinkle 5s ease-in-out infinite;
+    }
+
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.14) rotate(12deg); }
+    }
+
+    .nav-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e0f2fe;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.08);
+    }
+
+    .status-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.6);
+      animation: pulseCyan 2.4s infinite;
+    }
+
+    @keyframes pulseCyan {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    /* Contenido principal */
+    main {
+      padding: 38px 26px 48px;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    /* Hero Editorial */
+    .hero {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .badge-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #ffe8b5;
+      background: linear-gradient(90deg, rgba(245, 197, 66, 0.14), rgba(255, 90, 54, 0.14), rgba(108, 92, 231, 0.14));
+      border: 1px solid rgba(245, 197, 66, 0.42);
+      box-shadow: 0 0 28px rgba(245, 197, 66, 0.16);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.15rem, 5.6vw, 3.45rem);
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      margin: 0 0 14px;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    h1 .gradient-text {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--coral), var(--coral-light), var(--gold));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      margin: 0 auto;
+      max-width: 540px;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    /* Tarjeta Glassmorphism oscura con relieve skeuomórfico */
+    .glass-card {
+      background: linear-gradient(160deg, rgba(16, 23, 38, 0.68), rgba(5, 8, 16, 0.8));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top-color: rgba(255, 255, 255, 0.24);
+      border-bottom-color: rgba(0, 0, 0, 0.65);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
+      box-shadow:
+        0 26px 64px rgba(0, 0, 0, 0.68),
+        0 6px 14px rgba(0, 0, 0, 0.45),
+        0 1.5px 0 rgba(255, 255, 255, 0.16) inset,
+        0 -2px 0 rgba(0, 0, 0, 0.45) inset;
+      animation: viewIn 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      margin: 0 0 6px;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #a3b3c9;
+      margin-bottom: 8px;
+    }
+
+    .label-opt {
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--muted-dark);
+    }
+
+    .counter-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+    }
+
+    .field { margin-bottom: 20px; }
+
+    .fields-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(0, 0, 0, 0.75);
+      border-bottom-color: rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(2, 4, 8, 0.86), rgba(8, 12, 22, 0.72));
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.62) inset,
+        0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      font-size: 14px;
+    }
+
+    select option {
+      background: #0d1320;
+      color: #fff;
+    }
+
+    input[type="text"]::placeholder,
+    input[type="password"]::placeholder,
+    textarea::placeholder {
+      color: rgba(148, 163, 184, 0.58);
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      background: rgba(6, 10, 18, 0.92);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2), 0 0 18px rgba(56, 189, 248, 0.14);
+    }
+
+    button {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease, filter 0.18s ease;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    button:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 22px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff8547 0%, var(--coral) 52%, #d83b1c 100%);
+      border: 1px solid rgba(130, 26, 8, 0.8);
+      border-top-color: rgba(255, 210, 175, 0.55);
+      box-shadow:
+        0 6px 0 #9f2510,
+        0 14px 28px rgba(0, 0, 0, 0.58),
+        0 10px 24px rgba(255, 90, 54, 0.34),
+        0 1px 0 rgba(255, 255, 255, 0.38) inset,
+        0 -2px 4px rgba(0, 0, 0, 0.22) inset;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 0 #9f2510, 0 16px 38px rgba(255, 90, 54, 0.48), 0 0 24px rgba(255, 122, 69, 0.32), 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #9f2510,
+        0 6px 14px rgba(0, 0, 0, 0.5),
+        0 1px 3px rgba(0, 0, 0, 0.35) inset;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.26) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: btnShimmer 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .btn-primary:disabled::after {
+      animation: none;
+      opacity: 0;
+    }
+
+    @keyframes btnShimmer {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .btn-add {
+      padding: 0 21px;
+      background: linear-gradient(180deg, rgba(138, 124, 245, 0.55), rgba(82, 68, 196, 0.48));
+      color: #f3e8ff;
+      border: 1px solid rgba(40, 30, 110, 0.8);
+      border-top-color: rgba(205, 198, 255, 0.45);
+      box-shadow:
+        0 4px 0 rgba(48, 38, 128, 0.85),
+        0 8px 18px rgba(0, 0, 0, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.28) inset;
+      font-size: 22px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .btn-add:hover {
+      background: linear-gradient(180deg, rgba(150, 136, 252, 0.65), rgba(92, 78, 206, 0.58));
+      border-color: rgba(167, 139, 250, 0.75);
+      box-shadow:
+        0 4px 0 rgba(48, 38, 128, 0.85),
+        0 0 20px rgba(108, 92, 231, 0.36),
+        0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    }
+
+    .btn-add:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(48, 38, 128, 0.85), 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-secondary {
+      padding: 12px 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+      color: var(--text);
+      border: 1px solid rgba(0, 0, 0, 0.55);
+      border-top-color: rgba(255, 255, 255, 0.26);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.55),
+        0 8px 18px rgba(0, 0, 0, 0.35),
+        0 1px 0 rgba(255, 255, 255, 0.22) inset;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn-secondary:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.09));
+      border-top-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.55),
+        0 2px 6px rgba(0, 0, 0, 0.4) inset;
+    }
+
+    .btn-secondary.copied {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(180deg, rgba(37, 211, 102, 0.26), rgba(18, 140, 126, 0.26));
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      color: #bbf7d0;
+      padding: 12px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 14px;
+      box-shadow: 0 4px 0 rgba(8, 56, 32, 0.75), 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-whatsapp:hover {
+      background: linear-gradient(180deg, rgba(37, 211, 102, 0.36), rgba(18, 140, 126, 0.34));
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.11);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .btn-link {
+      background: none;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      padding: 6px 10px;
+    }
+    .btn-link:hover { color: #fff; }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted-dark);
+      margin-top: 7px;
+    }
+
+    /* Lista de chips */
+    .names-box {
+      min-height: 92px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(0, 0, 0, 0.7);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(2, 4, 8, 0.72), rgba(6, 10, 18, 0.56));
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.65) inset,
+        0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      margin-bottom: 18px;
+    }
+
+    .names-empty {
+      margin: 18px 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted-dark);
+    }
+
+    .chip-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 7px 5px 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(30, 41, 62, 0.85), rgba(14, 20, 34, 0.92));
+      border: 1px solid rgba(0, 0, 0, 0.65);
+      border-top-color: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.18) inset;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #f8fafc;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+      animation: chipPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .chip.excl {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+      padding: 5px 8px 5px 12px;
+      font-size: 12.5px;
+    }
+
+    @keyframes chipPop {
+      from { opacity: 0; transform: scale(0.82) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .chip.is-new {
+      animation: chipBounceIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both, chipGlow 0.9s ease-out both;
+    }
+
+    @keyframes chipBounceIn {
+      0% { opacity: 0; transform: scale(0.55) translateY(10px); }
+      65% { opacity: 1; transform: scale(1.08) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes chipGlow {
+      0% { border-color: rgba(255, 179, 71, 0.9); box-shadow: 0 0 22px rgba(255, 90, 54, 0.55); }
+      100% { border-color: rgba(255, 255, 255, 0.12); box-shadow: 0 0 0 rgba(255, 90, 54, 0); }
+    }
+
+    .counter-pill.bump {
+      animation: counterBump 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes counterBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.24); background: rgba(255, 90, 54, 0.25); border-color: rgba(255, 122, 69, 0.65); color: #fff; }
+      100% { transform: scale(1); }
+    }
+
+    .btn-add.pulse {
+      animation: addPulse 0.32s ease-out;
+    }
+
+    @keyframes addPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.88); box-shadow: 0 0 24px rgba(56, 189, 248, 0.6); }
+      100% { transform: scale(1); }
+    }
+
+    .names-box.flash {
+      animation: boxFlash 0.48s ease-out;
+    }
+
+    @keyframes boxFlash {
+      0% { border-color: rgba(56, 189, 248, 0.65); box-shadow: 0 0 20px rgba(56, 189, 248, 0.16) inset; }
+      100% { border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65) inset; }
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .chip-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .chip button {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .chip button:hover {
+      background: var(--coral);
+      color: #fff;
+    }
+
+    /* Desplegable de exclusiones */
+    .accordion-box {
+      margin-bottom: 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+    }
+
+    .accordion-box summary {
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .accordion-box summary::-webkit-details-marker { display: none; }
+    .accordion-body {
+      padding: 14px 16px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .excl-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .excl-sep {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Estadísticas compactas en Vista 'Sorteo listo' */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat-card {
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.15) inset;
+      text-align: left;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    .ready-box {
+      margin: 18px 0 24px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+      text-align: left;
+    }
+
+    .ready-actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ready-actions input {
+      flex: 1 1 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #7dd3fc;
+    }
+
+    .share-buttons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .qr-panel {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .qr-box {
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .qr-box img,
+    .qr-box canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 4px;
+    }
+
+    .qr-panel small {
+      font-size: 11.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .qr-offline-msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #9f1239;
+      font-size: 12px;
+      max-width: 240px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Vista de grupo */
+    .group-header-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .group-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .budget-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(245, 197, 66, 0.12);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+    }
+
+    .banner {
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 13.5px;
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .banner-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 13px;
+    }
+
+    .person {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      padding: 15px 16px;
+      background: linear-gradient(180deg, rgba(22, 31, 50, 0.78), rgba(8, 12, 22, 0.88));
+      border: 1px solid rgba(0, 0, 0, 0.65);
+      border-top-color: rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-md);
+      color: #fff;
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      box-shadow:
+        0 5px 0 rgba(0, 0, 0, 0.52),
+        0 12px 26px rgba(0, 0, 0, 0.48),
+        0 1px 0 rgba(255, 255, 255, 0.14) inset;
+      animation: cardSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: transform 0.15s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+    }
+
+    @keyframes cardSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .person:hover:not(.locked) {
+      transform: translateY(-2px);
+      border-top-color: rgba(255, 255, 255, 0.36);
+      box-shadow:
+        0 7px 0 rgba(0, 0, 0, 0.52),
+        0 16px 32px rgba(0, 0, 0, 0.56),
+        0 0 22px rgba(56, 189, 248, 0.14);
+    }
+
+    .person.mine {
+      background: linear-gradient(155deg, rgba(255, 179, 71, 0.22), rgba(255, 90, 54, 0.18) 55%, rgba(12, 18, 32, 0.9));
+      border: 1px solid rgba(255, 179, 71, 0.52);
+      box-shadow:
+        0 5px 0 rgba(130, 55, 18, 0.6),
+        0 0 28px rgba(255, 140, 60, 0.22),
+        0 1px 0 rgba(255, 230, 180, 0.28) inset;
+    }
+
+    .person.locked {
+      opacity: 0.44;
+      filter: grayscale(0.65);
+      cursor: not-allowed;
+    }
+
+    .person .initial {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+    }
+
+    .person.mine .initial {
+      background: linear-gradient(135deg, var(--coral), var(--amber));
+    }
+
+    .person .meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .person .name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .person .status {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .person.mine .status { color: #fde68a; }
+
+    .person .chevron {
+      font-size: 18px;
+      color: var(--muted);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .person.mine .chevron { color: var(--amber); }
+
+    /* Backdrop y modales */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 4, 10, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal {
+      position: relative;
+      z-index: 62;
+      width: 100%;
+      max-width: 430px;
+      background: linear-gradient(155deg, rgba(12, 18, 32, 0.88), rgba(4, 7, 14, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.24);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      text-align: center;
+      backdrop-filter: blur(32px) saturate(155%);
+      -webkit-backdrop-filter: blur(32px) saturate(155%);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 255, 255, 0.14) inset;
+      animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .center { text-align: center; }
+    .hidden { display: none !important; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      max-width: calc(100% - 32px);
+      background: rgba(13, 19, 32, 0.95);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.6);
+      animation: toastSlideDown 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.error { border-color: rgba(244, 63, 94, 0.6); color: #fecdd3; }
+    .toast.success { border-color: rgba(52, 211, 153, 0.6); color: #bbf7d0; }
+
+    @keyframes toastSlideDown {
+      from { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .modal .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .notice-box {
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 197, 66, 0.08);
+      border: 1px solid rgba(245, 197, 66, 0.28);
+      color: #fde68a;
+      font-size: 12px;
+      text-align: left;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    /* Modal de revelación espectacular con sello lacrado */
+    .modal.reveal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 34px 28px 28px;
+      background:
+        radial-gradient(360px circle at 50% -10%, rgba(245, 197, 66, 0.3), transparent 65%),
+        radial-gradient(320px circle at 85% 100%, rgba(255, 90, 54, 0.24), transparent 70%),
+        linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(15, 23, 42, 0.78));
+      border: 1px solid rgba(245, 197, 66, 0.56);
+      border-radius: 32px;
+      box-shadow:
+        0 0 70px rgba(255, 122, 69, 0.26),
+        0 28px 80px rgba(0, 0, 0, 0.72),
+        0 1px 0 rgba(255, 230, 180, 0.38) inset;
+    }
+
+    .wax-seal {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #f87171, #b91c1c 62%, #7f1d1d 100%);
+      border: 2px solid rgba(255, 215, 130, 0.55);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.55),
+        0 0 22px rgba(245, 197, 66, 0.3),
+        0 2px 3px rgba(255, 255, 255, 0.25) inset;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      color: #fde68a;
+    }
+
+    .reveal-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.14);
+      border: 1px solid rgba(245, 197, 66, 0.4);
+      color: #ffd599;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 2px auto 12px;
+    }
+
+    .result-paper {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(4, 6, 12, 0.94), rgba(26, 18, 22, 0.92));
+      border: 1px solid rgba(255, 160, 92, 0.62);
+      border-radius: 22px;
+      padding: 22px 24px;
+      margin: 10px 0 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffd1a6;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75), 0 0 28px rgba(255, 122, 69, 0.55);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.75) inset,
+        0 0 36px rgba(255, 90, 54, 0.16) inset,
+        0 1px 0 rgba(255, 200, 140, 0.25);
+      word-break: break-word;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      animation: revealPop 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+      transition: filter 0.22s ease;
+    }
+
+    .result-paper.censored {
+      filter: blur(18px);
+    }
+
+    .reveal-meta {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .reveal-info-box {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      color: #e2e8f0;
+      text-align: left;
+    }
+
+    .reveal-info-box strong {
+      color: #fde68a;
+      display: block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 2px;
+    }
+
+    .reveal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .reveal-shortcut-hint {
+      font-size: 11px;
+      color: var(--muted-dark);
+      margin-top: 10px;
+    }
+
+    @keyframes revealPop {
+      0% { opacity: 0; transform: scale(0.86) rotate(-1.5deg); }
+      70% { opacity: 1; transform: scale(1.03) rotate(0.5deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Canvas de confeti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 61;
+    }
+
+    .org-item {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .org-item small {
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      font-size: 12px;
+      opacity: 0.8;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted-dark);
+      padding: 16px 24px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.045);
+      line-height: 1.55;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .bg-stars, .status-pulse, .glass-card, .modal, .btn-primary::after, .brand-icon svg, .chip, .chip.is-new, .counter-pill.bump, .btn-add.pulse, .names-box.flash, .person, .toast, .result-paper {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px 10px 36px; }
+      .browser-bar { padding: 10px 12px; }
+      .address-bar { display: none; }
+      .app-nav { padding: 14px 18px; }
+      main { padding: 26px 16px 34px; }
+      .glass-card { padding: 22px 18px; }
+      .fields-grid { grid-template-columns: 1fr; }
+      .excl-row { grid-template-columns: 1fr; }
+      .ready-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Capas atmosféricas -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-stars" aria-hidden="true"></div>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-coral"></div>
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-violet"></div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- Contenedor principal tipo app/navegador minimalista -->
+  <div class="browser-shell">
+    <div class="browser-bar">
+      <div class="dots" aria-hidden="true">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+      </div>
+      <div id="address-bar" class="address-bar">amigoinvisible.reyes/nuevo-sorteo</div>
+      <div class="bar-actions">
+        <button id="btn-sound" class="bar-org-btn" type="button" aria-pressed="false" aria-label="Activar o silenciar sonidos">
+          <svg id="sound-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span id="sound-label">Sonido</span>
+        </button>
+        <button class="bar-org-btn" type="button" data-open-org aria-label="Abrir opciones de organizador">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          Organizador
+        </button>
+      </div>
+    </div>
+
+    <div class="app-nav">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/>
+          </svg>
+        </span>
+        Amigo Invisible
+      </div>
+      <span class="nav-status" id="nav-status">
+        <span class="status-pulse" aria-hidden="true"></span>
+        Sin registro · Local
+      </span>
+    </div>
+
+    <main>
+      <div class="hero">
+        <div class="badge-top">✦ Edición Reyes Magos</div>
+        <h1>Amigo Invisible <span class="gradient-text">sin filtros.</span></h1>
+        <p>El sorteo más rápido, limpio y privado para el Día de Reyes. Añade tu grupo, reparte sin autoasignaciones y comparte un único enlace o QR.</p>
+      </div>
+
+      <!-- Vista 1: Nuevo sorteo -->
+      <section id="view-create" class="glass-card" aria-labelledby="create-heading">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px;">
+          <h2 id="create-heading" style="margin:0;">Nuevo sorteo</h2>
+          <button id="btn-duplicate" class="btn-link hidden" type="button" style="padding:0;">Duplicar participantes anteriores</button>
+        </div>
+        <p class="sub">Apunta los nombres del grupo. Al abrir el enlace, cada cual elige el suyo y solo verá a quién le toca regalar.</p>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="group-name">Nombre del grupo <span class="label-opt">Opcional</span></label>
+            <input id="group-name" type="text" maxlength="40" placeholder="Ej. Familia Reyes, Casa, Amigos...">
+          </div>
+          <div class="field">
+            <label for="group-budget">Presupuesto aprox. <span class="label-opt">Opcional</span></label>
+            <input id="group-budget" type="text" maxlength="25" placeholder="Ej. 15–20 €">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="participant-input">
+            Participantes
+            <span id="count" class="counter-pill">0 / 100</span>
+          </label>
+          <div class="row">
+            <input id="participant-input" type="text" maxlength="30" placeholder="Escribe un nombre y pulsa Enter">
+            <button id="btn-add" class="btn-add" type="button" aria-label="Añadir participante">+</button>
+          </div>
+          <div class="hint">Mínimo 3 personas, máximo 100. No se permiten nombres duplicados.</div>
+        </div>
+
+        <div class="names-box" aria-live="polite">
+          <p id="empty-msg" class="names-empty">Todavía no has añadido a nadie. Empieza escribiendo un nombre arriba.</p>
+          <ul id="chip-list" class="chip-list"></ul>
+        </div>
+
+        <details id="excl-details" class="accordion-box">
+          <summary>
+            <span>🚫 Exclusiones (parejas / familias que no se tocan)</span>
+            <span id="excl-count" class="counter-pill">0</span>
+          </summary>
+          <div class="accordion-body">
+            <div class="excl-row">
+              <select id="excl-a" aria-label="Primera persona"><option value="">Persona A</option></select>
+              <span class="excl-sep">no con</span>
+              <select id="excl-b" aria-label="Segunda persona"><option value="">Persona B</option></select>
+              <button id="btn-add-excl" class="btn-secondary" type="button" style="padding:11px 14px;">Añadir</button>
+            </div>
+            <div class="hint">Se aplica en ambos sentidos: ninguno de los dos regalará al otro.</div>
+            <ul id="excl-list" class="chip-list" style="margin-top:12px;"></ul>
+          </div>
+        </details>
+
+        <button id="btn-create" class="btn-primary" type="button" disabled>Crear sorteo</button>
+      </section>
+
+      <!-- Vista 2: Sorteo listo -->
+      <section id="view-ready" class="glass-card center hidden" aria-labelledby="ready-heading">
+        <h2 id="ready-heading">Sorteo listo</h2>
+        <p id="ready-sub" class="sub" style="margin-bottom:8px;"></p>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Participantes</div>
+            <div id="stat-count" class="stat-value">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Presupuesto</div>
+            <div id="stat-budget" class="stat-value">Libre</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Estado</div>
+            <div class="stat-value"><span class="stat-dot" aria-hidden="true"></span> Repartido</div>
+          </div>
+        </div>
+
+        <div class="ready-box">
+          <label for="share-url">Enlace para compartir</label>
+          <div class="ready-actions">
+            <input id="share-url" type="text" readonly>
+            <button id="btn-copy" class="btn-secondary" type="button">Copiar</button>
+          </div>
+          <div class="share-buttons-row">
+            <button id="btn-whatsapp" class="btn-whatsapp" type="button">WhatsApp</button>
+            <button id="btn-toggle-qr" class="btn-secondary" type="button" style="font-size:14px;">Mostrar QR para la mesa</button>
+          </div>
+          <div id="qr-container" class="center hidden">
+            <div class="qr-panel">
+              <div id="qr-box" class="qr-box" aria-label="Código QR del sorteo"></div>
+              <small>Escanea con la cámara para abrir el sorteo</small>
+              <button id="btn-download-qr" class="btn-secondary" type="button" style="font-size:12.5px;padding:8px 14px;color:#0f172a;background:#e2e8f0;border-color:#cbd5e1;box-shadow:none;text-shadow:none;">
+                Descargar QR (PNG)
+              </button>
+            </div>
+          </div>
+          <div class="hint">Todo el sorteo viaja codificado en el propio enlace (#sorteo=...). Funciona en móvil y escritorio.</div>
+        </div>
+
+        <button id="btn-open-group" class="btn-primary" type="button">Abrir grupo</button>
+        <div style="margin-top:14px;">
+          <button class="btn-link" type="button" data-open-org>Opciones de organizador</button>
+        </div>
+      </section>
+
+      <!-- Vista 3: Grupo -->
+      <section id="view-group" class="hidden" aria-labelledby="group-title">
+        <div class="group-header-bar">
+          <div class="group-pills">
+            <div id="group-badge" class="badge-top" style="margin-bottom:0;"></div>
+            <div id="group-budget-pill" class="budget-pill hidden"></div>
+          </div>
+          <h2 id="group-title">¿Quién eres?</h2>
+          <p id="group-sub" class="sub" style="margin-bottom:0;">Pulsa tu nombre para descubrir a quién te ha tocado regalar.</p>
+        </div>
+
+        <div id="lock-banner" class="banner hidden" role="status">
+          <span class="banner-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <span>Este dispositivo está vinculado a <strong id="banner-name"></strong>. Si cambias de móvil, el organizador puede liberar o usar tu PIN de respaldo.</span>
+        </div>
+
+        <div id="grid" class="grid"></div>
+
+        <div class="center" style="margin-top:26px;">
+          <button class="btn-link" type="button" data-open-org>Opciones de organizador</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Amigo Invisible · Edición Reyes Magos · Los datos no se envían a ningún servidor y se guardan solo en tu navegador.<br>
+      <span style="opacity:0.85;">Nota de privacidad: la asignación va codificada en el enlace (<code>#sorteo=</code>). No la inspecciones si quieres mantener la sorpresa al 100%.</span>
+    </footer>
+  </div>
+
+  <!-- Modal 1: Confirmación -->
+  <div id="modal-confirm" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal">
+      <h3 id="confirm-title">¿Eres <span id="confirm-name" style="color:var(--coral-light);"></span>?</h3>
+      <p>Si confirmas, este navegador quedará vinculado únicamente a <strong id="confirm-name-2" style="color:#fff;"></strong>.</p>
+
+      <div class="notice-box">
+        🔑 <strong>Seguridad por dispositivo:</strong> La passkey se guarda solo en este móvil/navegador. Si falla o cambias de dispositivo, puedes usar tu PIN de respaldo o pedir al organizador que libere.
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:12.5px;color:#cbd5e1;margin-bottom:12px;cursor:pointer;">
+        <input id="skip-passkey-check" type="checkbox" style="width:auto;margin:0;">
+        <span>Usar solo PIN en este dispositivo (omitir passkey)</span>
+      </label>
+
+      <div class="modal-field">
+        <label for="wish-input">Tus pistas o ideas de regalo <span class="label-opt">Opcional</span></label>
+        <textarea id="wish-input" maxlength="140" placeholder="Ej. Talla M, me gustan los libros de misterio o el café..."></textarea>
+      </div>
+
+      <div class="modal-field">
+        <label for="pin-input">PIN de respaldo (4 dígitos) <span class="label-opt">Opcional</span></label>
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="Por si abres sin passkey">
+      </div>
+
+      <div class="stack">
+        <button id="btn-confirm-yes" class="btn-primary" type="button">Sí, ver a quién me toca</button>
+        <button id="btn-confirm-no" class="btn-secondary" type="button">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Revelación -->
+  <div id="modal-reveal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reveal-heading">
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+    <div class="modal reveal">
+      <div class="wax-seal" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.3 6.2L20.5 10l-6.2 1.8L12 18l-2.3-6.2L3.5 10l6.2-1.8L12 2z"/>
+        </svg>
+      </div>
+      <div class="reveal-tag">✦ Sobre lacrado · Reyes Magos</div>
+      <p style="margin-bottom:2px;font-size:13px;">Hola, <strong id="reveal-giver" style="color:#fff;"></strong></p>
+      <h3 id="reveal-heading" style="margin-bottom:6px;">Te ha tocado regalar a</h3>
+      <div id="reveal-receiver" class="result-paper" title="Doble clic o Espacio para ocultar/mostrar"></div>
+
+      <div class="reveal-meta">
+        <div id="reveal-budget-box" class="reveal-info-box hidden">
+          <strong>Presupuesto orientativo</strong>
+          <span id="reveal-budget-text"></span>
+        </div>
+        <div id="reveal-wish-box" class="reveal-info-box hidden">
+          <strong>Pistas / deseos guardados en este dispositivo</strong>
+          <span id="reveal-wish-text"></span>
+        </div>
+      </div>
+
+      <div class="reveal-actions">
+        <button id="btn-toggle-blur" class="btn-secondary" type="button" style="font-size:13.5px;padding:10px 14px;">👁️ Ocultar ahora</button>
+        <button id="btn-download-card" class="btn-secondary" type="button" style="font-size:13.5px;padding:10px 14px;">Descargar tarjeta</button>
+        <button id="btn-reveal-close" class="btn-primary" type="button" style="width:auto;padding:10px 22px;font-size:14px;">Cerrar</button>
+      </div>
+      <div class="reveal-shortcut-hint">Atajo: pulsa <strong>Espacio</strong> o haz <strong>doble clic</strong> en el nombre para taparlo al instante · <strong>Esc</strong> para cerrar.</div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Organizador -->
+  <div id="modal-org" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="org-heading">
+    <div class="modal" style="text-align:left;">
+      <h3 id="org-heading" style="text-align:center;">Opciones de organizador</h3>
+      <p style="text-align:center;">Úsalo si alguien eligió el nombre equivocado o si queréis empezar un sorteo nuevo.</p>
+      <div class="stack">
+        <button id="btn-release" class="btn-secondary org-item" type="button">
+          <span>Liberar este dispositivo</span>
+          <small>Permite volver a elegir otro nombre en este navegador.</small>
+        </button>
+        <button id="btn-reset" class="btn-danger org-item" type="button">
+          <span>Empezar sorteo nuevo</span>
+          <small>Guarda la lista para duplicarla con un clic y vuelve a crear.</small>
+        </button>
+        <button id="btn-org-close" class="btn-link" type="button" style="margin-top:4px;text-align:center;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DRAW_KEY = 'amigo_reyes_sorteo';
+      const LAST_DRAFT_KEY = 'amigo_reyes_ultimo_borrador';
+      const SOUND_KEY = 'amigo_reyes_muted';
+      const AVATAR_PALETTE = [
+        'linear-gradient(135deg, #ff5a36, #ff9a56)',
+        'linear-gradient(135deg, #6c5ce7, #a29bfe)',
+        'linear-gradient(135deg, #0ea5e9, #38bdf8)',
+        'linear-gradient(135deg, #ec4899, #f472b6)',
+        'linear-gradient(135deg, #10b981, #34d399)',
+        'linear-gradient(135deg, #f59e0b, #fbbf24)'
+      ];
+
+      let draft = [];
+      let exclusions = [];
+      let draw = null;
+      let pendingName = null;
+      let toastTimer = null;
+      let copyTimer = null;
+      let confettiFrame = null;
+      let audioCtx = null;
+      let audioBus = null;
+      let isMuted = false;
+      let isBlurred = false;
+      const mem = {};
+
+      const $ = (id) => document.getElementById(id);
+
+      const addressBar = $('address-bar');
+      const viewCreate = $('view-create');
+      const viewReady = $('view-ready');
+      const viewGroup = $('view-group');
+
+      const groupNameInput = $('group-name');
+      const groupBudgetInput = $('group-budget');
+      const participantInput = $('participant-input');
+      const countEl = $('count');
+      const emptyMsg = $('empty-msg');
+      const chipList = $('chip-list');
+      const btnAdd = $('btn-add');
+      const namesBox = document.querySelector('.names-box');
+      const btnCreate = $('btn-create');
+      const btnDuplicate = $('btn-duplicate');
+
+      const exclCount = $('excl-count');
+      const exclA = $('excl-a');
+      const exclB = $('excl-b');
+      const btnAddExcl = $('btn-add-excl');
+      const exclList = $('excl-list');
+
+      const readySub = $('ready-sub');
+      const statCount = $('stat-count');
+      const statBudget = $('stat-budget');
+      const shareUrlInput = $('share-url');
+      const btnCopy = $('btn-copy');
+      const btnWhatsapp = $('btn-whatsapp');
+      const btnToggleQr = $('btn-toggle-qr');
+      const qrContainer = $('qr-container');
+      const qrBox = $('qr-box');
+      const btnDownloadQr = $('btn-download-qr');
+
+      const groupBadge = $('group-badge');
+      const groupBudgetPill = $('group-budget-pill');
+      const groupTitle = $('group-title');
+      const groupSub = $('group-sub');
+      const lockBanner = $('lock-banner');
+      const bannerName = $('banner-name');
+      const grid = $('grid');
+
+      const modalConfirm = $('modal-confirm');
+      const wishInput = $('wish-input');
+      const pinInput = $('pin-input');
+      const modalReveal = $('modal-reveal');
+      const revealReceiver = $('reveal-receiver');
+      const revealBudgetBox = $('reveal-budget-box');
+      const revealBudgetText = $('reveal-budget-text');
+      const revealWishBox = $('reveal-wish-box');
+      const revealWishText = $('reveal-wish-text');
+      const btnToggleBlur = $('btn-toggle-blur');
+      const btnDownloadCard = $('btn-download-card');
+      const modalOrg = $('modal-org');
+      const btnRelease = $('btn-release');
+      const btnSound = $('btn-sound');
+      const soundLabel = $('sound-label');
+      const soundIcon = $('sound-icon');
+      const toastEl = $('toast');
+      const confettiCanvas = $('confetti-canvas');
+
+      // Almacenamiento seguro
+      function setStore(k, v) {
+        try { localStorage.setItem(k, v); return; } catch (_) {}
+        try { sessionStorage.setItem(k, v); return; } catch (_) {}
+        mem[k] = v;
+      }
+
+      function getStore(k) {
+        try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (_) {}
+        try { const v = sessionStorage.getItem(k); if (v !== null) return v; } catch (_) {}
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+      }
+
+      function delStore(k) {
+        try { localStorage.removeItem(k); } catch (_) {}
+        try { sessionStorage.removeItem(k); } catch (_) {}
+        delete mem[k];
+      }
+
+      const claimKey = (id) => 'amigo_reyes_' + id + '_yo';
+      const passkeyKey = (id) => 'amigo_reyes_' + id + '_passkey';
+      const pinKey = (id) => 'amigo_reyes_' + id + '_pin';
+      const wishesKey = (id) => 'amigo_reyes_' + id + '_wishes';
+
+      const getClaim = (id) => getStore(claimKey(id));
+      const setClaim = (id, name) => setStore(claimKey(id), name);
+      const clearClaim = (id) => delStore(claimKey(id));
+      const getPasskeyId = (id) => getStore(passkeyKey(id));
+      const setPasskeyId = (id, credId) => setStore(passkeyKey(id), credId);
+      const clearPasskeyId = (id) => delStore(passkeyKey(id));
+      const getPin = (id) => getStore(pinKey(id));
+      const setPin = (id, pin) => setStore(pinKey(id), pin);
+      const clearPin = (id) => delStore(pinKey(id));
+
+      function getWishes(id) {
+        try { return JSON.parse(getStore(wishesKey(id)) || '{}'); } catch (_) { return {}; }
+      }
+      function saveWish(id, name, text) {
+        const w = getWishes(id);
+        if (text) w[name] = text;
+        else delete w[name];
+        setStore(wishesKey(id), JSON.stringify(w));
+      }
+
+      function isPasskeySupported() {
+        return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+      }
+
+      function bufToBase64Url(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function base64UrlToBuf(str) {
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function hashPin(pin) {
+        if (window.crypto && crypto.subtle && window.isSecureContext) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin));
+          return 'sha256:' + bufToBase64Url(buf);
+        }
+        return 'plain:' + pin;
+      }
+
+      async function verifyPinValue(drawId, entered) {
+        const stored = getPin(drawId);
+        if (!stored || !entered) return false;
+        if (stored.startsWith('sha256:')) {
+          return (await hashPin(entered)) === stored;
+        }
+        if (stored.startsWith('plain:')) {
+          return stored === 'plain:' + entered;
+        }
+        return stored === entered;
+      }
+
+      async function isIframeBlockedForPasskey() {
+        if (window.self === window.top) return false;
+        if (document.featurePolicy && typeof document.featurePolicy.allowsFeature === 'function') {
+          try { return !document.featurePolicy.allowsFeature('publickey-credentials-create'); } catch (_) {}
+        }
+        return false;
+      }
+
+      async function registerPasskey(drawId, name) {
+        if (!isPasskeySupported() || !window.isSecureContext) {
+          return { ok: false, unsupported: true, reason: 'Sin contexto HTTPS o sin soporte WebAuthn.' };
+        }
+        if (await isIframeBlockedForPasskey()) {
+          return { ok: false, unsupported: true, reason: 'El marco incrustado bloquea passkeys.' };
+        }
+        try {
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const userId = new TextEncoder().encode(drawId + ':' + name);
+          const rp = { name: 'Amigo Invisible - Reyes Magos' };
+          if (window.location.hostname && !/^\d+\.\d+\.\d+\.\d+$/.test(window.location.hostname)) {
+            rp.id = window.location.hostname;
+          }
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge,
+              rp,
+              user: { id: userId, name, displayName: name },
+              pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+              authenticatorSelection: { userVerification: 'preferred', residentKey: 'discouraged' },
+              timeout: 45000
+            }
+          });
+          if (cred && cred.rawId) {
+            setPasskeyId(drawId, bufToBase64Url(cred.rawId));
+            return { ok: true };
+          }
+          return { ok: false, reason: 'No se devolvió credencial.' };
+        } catch (err) {
+          const errName = (err && err.name) || 'Error';
+          if (errName === 'SecurityError' || errName === 'NotSupportedError' || errName === 'InvalidStateError') {
+            return { ok: false, unsupported: true, reason: errName };
+          }
+          return { ok: false, cancelled: errName === 'NotAllowedError', reason: errName };
+        }
+      }
+
+      async function verifyPasskey(drawId) {
+        const storedId = getPasskeyId(drawId);
+        if (!storedId) return { ok: true };
+        if (!isPasskeySupported() || !window.isSecureContext) {
+          return { ok: false, unsupported: true };
+        }
+        try {
+          const challenge = new Uint8Array(32);
+          crypto.getRandomValues(challenge);
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge,
+              allowCredentials: [{ type: 'public-key', id: base64UrlToBuf(storedId) }],
+              userVerification: 'preferred',
+              timeout: 45000
+            }
+          });
+          return { ok: !!assertion };
+        } catch (err) {
+          if (err && (err.name === 'SecurityError' || err.name === 'NotSupportedError')) {
+            return { ok: false, unsupported: true };
+          }
+          return { ok: false, cancelled: true };
+        }
+      }
+
+      // Motor de sonido orgánico
+      function getAudioContext() {
+        if (isMuted) return null;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) {
+          audioCtx = new Ctx();
+          setupAudioBus(audioCtx);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function createWarmImpulse(ctx, duration, decay) {
+        const rate = ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < length; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+            b6 = white * 0.115926;
+            data[i] = pink * Math.pow(1 - i / length, decay);
+          }
+        }
+        return impulse;
+      }
+
+      function setupAudioBus(ctx) {
+        const masterGain = ctx.createGain();
+        masterGain.gain.value = 0.72;
+        const masterLP = ctx.createBiquadFilter();
+        masterLP.type = 'lowpass';
+        masterLP.frequency.value = 3400;
+        masterLP.Q.value = 0.45;
+        const dryGain = ctx.createGain();
+        dryGain.gain.value = 0.82;
+        const wetGain = ctx.createGain();
+        wetGain.gain.value = 0.24;
+        const convolver = ctx.createConvolver();
+        convolver.buffer = createWarmImpulse(ctx, 1.35, 3.1);
+        const wetLP = ctx.createBiquadFilter();
+        wetLP.type = 'lowpass';
+        wetLP.frequency.value = 2100;
+        masterLP.connect(dryGain);
+        masterLP.connect(convolver);
+        convolver.connect(wetLP);
+        wetLP.connect(wetGain);
+        dryGain.connect(masterGain);
+        wetGain.connect(masterGain);
+        masterGain.connect(ctx.destination);
+        audioBus = { input: masterLP, masterGain };
+      }
+
+      function humanizeFreq(freq, centsSpread) {
+        return freq * Math.pow(2, ((Math.random() * 2 - 1) * (centsSpread || 6)) / 1200);
+      }
+
+      function humanizeDelay(baseDelay, spread) {
+        return Math.max(0, (baseDelay || 0) + (Math.random() * 2 - 1) * (spread || 0.008));
+      }
+
+      function playWarmNote(opts) {
+        const ctx = getAudioContext();
+        if (!ctx || !audioBus) return;
+        const now = ctx.currentTime + humanizeDelay(opts.delay || 0, opts.jitter || 0.006);
+        const attack = opts.attack || 0.016;
+        const decay = opts.decay || 0.35;
+        const baseFreq = humanizeFreq(opts.freq, opts.cents || 5);
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(opts.volume || 0.055, now + attack);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay);
+        const osc1 = ctx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        if (opts.endFreq) osc1.frequency.exponentialRampToValueAtTime(Math.max(40, opts.endFreq), now + attack + decay * 0.7);
+        const osc2 = ctx.createOscillator();
+        const overtoneGain = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(baseFreq * (opts.harmonicRatio || 2), now);
+        overtoneGain.gain.setValueAtTime(opts.harmonicMix || 0.14, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + attack + decay * 0.45);
+        osc1.connect(env);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(env);
+        env.connect(audioBus.input);
+        const stopAt = now + attack + decay + 0.08;
+        osc1.start(now); osc2.start(now);
+        osc1.stop(stopAt); osc2.stop(stopAt);
+      }
+
+      function playFilteredNoise(opts) {
+        const ctx = getAudioContext();
+        if (!ctx || !audioBus) return;
+        const dur = opts.duration || 0.06;
+        const now = ctx.currentTime + (opts.delay || 0);
+        const bufSize = Math.max(64, Math.floor(ctx.sampleRate * dur));
+        const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, opts.shape || 2.2);
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = opts.filterType || 'bandpass';
+        filter.frequency.setValueAtTime(humanizeFreq(opts.freq || 650, 25), now);
+        filter.Q.setValueAtTime(opts.q || 1.6, now);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(opts.volume || 0.04, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(filter); filter.connect(gain); gain.connect(audioBus.input);
+        src.start(now); src.stop(now + dur + 0.02);
+      }
+
+      const sfx = {
+        pop(down) {
+          if (down) {
+            playFilteredNoise({ freq: 380, q: 1.1, duration: 0.07, volume: 0.032, filterType: 'lowpass' });
+            playWarmNote({ freq: 245, endFreq: 165, attack: 0.012, decay: 0.14, volume: 0.038, harmonicMix: 0.06 });
+          } else {
+            playFilteredNoise({ freq: 920, q: 2.0, duration: 0.038, volume: 0.022 });
+            playWarmNote({ freq: 370, endFreq: 255, attack: 0.009, decay: 0.16, volume: 0.048, harmonicMix: 0.12 });
+          }
+        },
+        error() {
+          playFilteredNoise({ freq: 320, q: 1.8, duration: 0.045, volume: 0.028 });
+          playWarmNote({ freq: 196, endFreq: 148, attack: 0.008, decay: 0.13, volume: 0.042, harmonicMix: 0.08 });
+          playWarmNote({ freq: 164.8, endFreq: 128, attack: 0.008, decay: 0.16, delay: 0.11, volume: 0.038, harmonicMix: 0.07 });
+        },
+        create() {
+          if (isMuted) return;
+          const gliss = [523.25, 587.33, 659.25, 739.99, 783.99, 987.77, 1046.5, 1174.66, 1318.51, 1479.98, 1567.98, 1975.53, 2093];
+          playFilteredNoise({ freq: 2400, q: 1.4, duration: 0.14, volume: 0.018 });
+          gliss.forEach((freq, i) => {
+            const t = i / (gliss.length - 1);
+            playWarmNote({ freq, attack: 0.012, decay: i > 9 ? 1.7 : 0.9, delay: i * 0.042 + t * t * 0.03, volume: 0.028, harmonicRatio: i > 9 ? 2.756 : 2 });
+          });
+        },
+        copy() {
+          playFilteredNoise({ freq: 2100, q: 3.2, duration: 0.026, volume: 0.015 });
+          playWarmNote({ freq: 1046.5, attack: 0.006, decay: 0.22, volume: 0.026, harmonicRatio: 2.756 });
+        },
+        confirm() {
+          playWarmNote({ freq: 587.33, attack: 0.012, decay: 0.42, volume: 0.036 });
+          playWarmNote({ freq: 880, attack: 0.018, decay: 0.52, delay: 0.055, volume: 0.026, harmonicRatio: 3 });
+        },
+        reveal() {
+          [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51].forEach((freq, i) => {
+            playWarmNote({ freq, attack: 0.02, decay: i === 5 ? 1.8 : 1.0, delay: i * 0.088, volume: 0.032 });
+          });
+        },
+        reset() {
+          playFilteredNoise({ freq: 520, q: 0.9, duration: 0.18, volume: 0.02, filterType: 'lowpass' });
+          playWarmNote({ freq: 392, endFreq: 261.63, attack: 0.03, decay: 0.42, volume: 0.032 });
+        }
+      };
+
+      function renderSoundButton() {
+        btnSound.setAttribute('aria-pressed', String(isMuted));
+        soundLabel.textContent = isMuted ? 'Silencio' : 'Sonido';
+        soundIcon.innerHTML = isMuted
+          ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>'
+          : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>';
+      }
+
+      isMuted = getStore(SOUND_KEY) === '1';
+      renderSoundButton();
+
+      btnSound.addEventListener('click', () => {
+        isMuted = !isMuted;
+        setStore(SOUND_KEY, isMuted ? '1' : '0');
+        renderSoundButton();
+        if (!isMuted) sfx.copy();
+        toast(isMuted ? 'Sonidos silenciados.' : 'Sonidos activados.', 'success');
+      });
+
+      function avatarGradient(name) {
+        let sum = 0;
+        for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+        return AVATAR_PALETTE[sum % AVATAR_PALETTE.length];
+      }
+
+      function toast(msg, type) {
+        clearTimeout(toastTimer);
+        toastEl.textContent = msg;
+        toastEl.className = 'toast' + (type ? ' ' + type : '');
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3600);
+      }
+
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function show(name) {
+        viewCreate.classList.toggle('hidden', name !== 'create');
+        viewReady.classList.toggle('hidden', name !== 'ready');
+        viewGroup.classList.toggle('hidden', name !== 'group');
+        if (name === 'create') addressBar.textContent = 'amigoinvisible.reyes/nuevo-sorteo';
+        if (name === 'ready') addressBar.textContent = 'amigoinvisible.reyes/sorteo-listo';
+        if (name === 'group') addressBar.textContent = 'amigoinvisible.reyes/' + (draw ? draw.id : 'grupo');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Codificación Base64 URL-safe con soporte UTF-8 (incluye presupuesto opcional)
+      function encode(d) {
+        const p = d.participants;
+        const payload = {
+          i: d.id,
+          g: d.groupName,
+          b: d.budget || '',
+          p: p,
+          a: p.map((n) => p.indexOf(d.assignments[n]))
+        };
+        const bytes = new TextEncoder().encode(JSON.stringify(payload));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decode(str) {
+        try {
+          let b64 = str.trim().replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const data = JSON.parse(new TextDecoder().decode(bytes));
+          if (!data || typeof data.i !== 'string' || !Array.isArray(data.p) || !Array.isArray(data.a)) return null;
+          if (data.p.length < 2 || data.a.length !== data.p.length) return null;
+
+          const assignments = {};
+          for (let i = 0; i < data.p.length; i++) {
+            const idx = data.a[i];
+            if (typeof idx !== 'number' || idx < 0 || idx >= data.p.length) return null;
+            assignments[data.p[i]] = data.p[idx];
+          }
+          return {
+            id: data.i,
+            groupName: (data.g || '').trim() || 'Grupo de Reyes',
+            budget: (data.b || '').trim(),
+            participants: data.p,
+            assignments
+          };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function makeUrl(d) {
+        return window.location.href.split('#')[0] + '#sorteo=' + encode(d);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+        }
+        return Promise.resolve(fallbackCopy(text));
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const t = document.createElement('textarea');
+          t.value = text;
+          t.style.position = 'fixed';
+          t.style.opacity = '0';
+          document.body.appendChild(t);
+          t.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(t);
+          return ok;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // Desarreglo respetando exclusiones (parejas/familias)
+      function isForbidden(a, b, exList) {
+        return exList.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+      }
+
+      function shuffleAssignments(names, exList) {
+        const out = names.slice();
+        for (let tries = 0; tries < 1500; tries++) {
+          for (let i = out.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+          }
+          if (names.every((n, i) => n !== out[i] && !isForbidden(n, out[i], exList))) {
+            const map = {};
+            names.forEach((n, i) => { map[n] = out[i]; });
+            return map;
+          }
+        }
+        return null;
+      }
+
+      // Generador de código QR REAL y escaneable por cualquier cámara usando qrcodejs
+      function renderRealQR(container, text) {
+        container.innerHTML = '';
+        if (typeof window.QRCode === 'undefined') {
+          container.innerHTML = '<div class="qr-offline-msg">Se requiere conexión a internet para cargar el generador de QR real. Puedes usar los botones <strong>Copiar</strong> o <strong>WhatsApp</strong>.</div>';
+          if (btnDownloadQr) btnDownloadQr.classList.add('hidden');
+          return false;
+        }
+        try {
+          // Si la URL es larga, bajamos el nivel de corrección a L para asegurar que quepa y sea escaneable
+          const level = text.length > 260 ? QRCode.CorrectLevel.L : QRCode.CorrectLevel.M;
+          new QRCode(container, {
+            text: text,
+            width: 200,
+            height: 200,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: level
+          });
+          if (btnDownloadQr) btnDownloadQr.classList.remove('hidden');
+          return true;
+        } catch (_) {
+          // Segundo intento con corrección L si M desborda la capacidad
+          try {
+            container.innerHTML = '';
+            new QRCode(container, {
+              text: text,
+              width: 200,
+              height: 200,
+              colorDark: '#0f172a',
+              colorLight: '#ffffff',
+              correctLevel: QRCode.CorrectLevel.L
+            });
+            if (btnDownloadQr) btnDownloadQr.classList.remove('hidden');
+            return true;
+          } catch (err) {
+            container.innerHTML = '<div class="qr-offline-msg">El enlace es demasiado largo para este QR. Usa <strong>Copiar</strong> o <strong>WhatsApp</strong> para compartirlo.</div>';
+            if (btnDownloadQr) btnDownloadQr.classList.add('hidden');
+            return false;
+          }
+        }
+      }
+
+      // Descargar tarjeta de revelación como imagen PNG
+      function downloadRevealCard(giver, receiver, groupName, budget, wish) {
+        const c = document.createElement('canvas');
+        c.width = 900;
+        c.height = 560;
+        const ctx = c.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 900, 560);
+        grad.addColorStop(0, '#070b14');
+        grad.addColorStop(0.55, '#171226');
+        grad.addColorStop(1, '#261316');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 900, 560);
+
+        ctx.strokeStyle = 'rgba(245, 197, 66, 0.55)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(28, 28, 844, 504);
+
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '700 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦ AMIGO INVISIBLE · EDICIÓN REYES MAGOS ✦', 450, 92);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 22px sans-serif';
+        ctx.fillText(groupName + (budget ? ' · Presupuesto: ' + budget : ''), 450, 134);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 22px sans-serif';
+        ctx.fillText('Hola, ' + giver + '. Te ha tocado regalar a:', 450, 224);
+
+        ctx.fillStyle = '#ffd1a6';
+        ctx.font = '800 58px sans-serif';
+        ctx.fillText(receiver, 450, 308);
+
+        if (wish) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '500 20px sans-serif';
+          ctx.fillText('Pistas: ' + wish.slice(0, 68), 450, 386);
+        }
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 17px sans-serif';
+        ctx.fillText('¡Guarda el secreto hasta el Día de Reyes!', 450, 476);
+
+        const a = document.createElement('a');
+        a.download = 'amigo-invisible-' + giver.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.png';
+        a.href = c.toDataURL('image/png');
+        a.click();
+        toast('Tarjeta descargada como imagen.', 'success');
+      }
+
+      // Confeti
+      function launchConfetti() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ctx = confettiCanvas.getContext('2d');
+        if (!ctx) return;
+        const w = confettiCanvas.width = window.innerWidth;
+        const h = confettiCanvas.height = window.innerHeight;
+        const colors = ['#ff5a36', '#f5c542', '#6c5ce7', '#38bdf8', '#fde68a'];
+        const particles = Array.from({ length: 65 }, () => ({
+          x: w * 0.5 + (Math.random() - 0.5) * 180,
+          y: h * 0.42 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 9,
+          vy: -Math.random() * 8 - 3,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          alpha: 1
+        }));
+        let tick = 0;
+        cancelAnimationFrame(confettiFrame);
+        function drawFrame() {
+          ctx.clearRect(0, 0, w, h);
+          tick++;
+          let alive = false;
+          for (const p of particles) {
+            p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.vx *= 0.99; p.rot += p.vrot;
+            if (tick > 45) p.alpha = Math.max(0, p.alpha - 0.025);
+            if (p.alpha > 0.02 && p.y < h + 20) alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+          if (alive) confettiFrame = requestAnimationFrame(drawFrame);
+          else ctx.clearRect(0, 0, w, h);
+        }
+        confettiFrame = requestAnimationFrame(drawFrame);
+      }
+
+      // Vista 1: Participantes y exclusiones
+      function renderExclusions() {
+        exclCount.textContent = exclusions.length;
+        const opts = '<option value="">Selecciona...</option>' +
+          draft.map((n) => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+        exclA.innerHTML = opts;
+        exclB.innerHTML = opts;
+
+        exclList.innerHTML = '';
+        exclusions.forEach(([a, b], idx) => {
+          const li = document.createElement('li');
+          li.className = 'chip excl';
+          li.innerHTML = '<span>' + esc(a) + ' ✕ ' + esc(b) + '</span>' +
+            '<button type="button" data-del-excl="' + idx + '" aria-label="Quitar exclusión">×</button>';
+          exclList.appendChild(li);
+        });
+      }
+
+      function renderDraft(newIndex) {
+        countEl.textContent = draft.length + ' / 100';
+        emptyMsg.classList.toggle('hidden', draft.length > 0);
+        chipList.innerHTML = '';
+        draft.forEach((name, idx) => {
+          const li = document.createElement('li');
+          li.className = idx === newIndex ? 'chip is-new' : 'chip';
+          li.innerHTML =
+            '<span class="chip-avatar" style="background:' + avatarGradient(name) + ';">' + esc(name.charAt(0).toUpperCase()) + '</span>' +
+            '<span>' + esc(name) + '</span>' +
+            '<button type="button" data-del="' + idx + '" aria-label="Quitar ' + esc(name) + '">×</button>';
+          chipList.appendChild(li);
+        });
+        btnCreate.disabled = draft.length < 3;
+        renderExclusions();
+        updateDuplicateButton();
+      }
+
+      function updateDuplicateButton() {
+        const last = getStore(LAST_DRAFT_KEY);
+        btnDuplicate.classList.toggle('hidden', !last || draft.length > 0);
+      }
+
+      btnDuplicate.addEventListener('click', () => {
+        try {
+          const data = JSON.parse(getStore(LAST_DRAFT_KEY) || 'null');
+          if (!data || !Array.isArray(data.participants)) return;
+          draft = data.participants.slice();
+          exclusions = Array.isArray(data.exclusions) ? data.exclusions.slice() : [];
+          if (data.groupName) groupNameInput.value = data.groupName;
+          if (data.budget) groupBudgetInput.value = data.budget;
+          sfx.confirm();
+          renderDraft();
+          toast('Participantes anteriores cargados.', 'success');
+        } catch (_) {}
+      });
+
+      function addName() {
+        const name = participantInput.value.trim();
+        if (!name) return;
+        if (draft.length >= 100) {
+          sfx.error();
+          return toast('Máximo 100 participantes.', 'error');
+        }
+        if (draft.some((n) => n.toLowerCase() === name.toLowerCase())) {
+          participantInput.select();
+          sfx.error();
+          return toast('Ese nombre ya está en la lista.', 'error');
+        }
+        draft.push(name);
+        const newIdx = draft.length - 1;
+        participantInput.value = '';
+        participantInput.focus();
+        sfx.pop(false);
+        renderDraft(newIdx);
+        countEl.classList.remove('bump'); void countEl.offsetWidth; countEl.classList.add('bump');
+        btnAdd.classList.remove('pulse'); void btnAdd.offsetWidth; btnAdd.classList.add('pulse');
+        if (namesBox) { namesBox.classList.remove('flash'); void namesBox.offsetWidth; namesBox.classList.add('flash'); }
+      }
+
+      btnAdd.addEventListener('click', addName);
+      participantInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addName(); }
+      });
+
+      chipList.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-del]');
+        if (!b) return;
+        const removed = draft.splice(Number(b.dataset.del), 1)[0];
+        exclusions = exclusions.filter(([x, y]) => x !== removed && y !== removed);
+        sfx.pop(true);
+        renderDraft();
+      });
+
+      btnAddExcl.addEventListener('click', () => {
+        const a = exclA.value;
+        const b = exclB.value;
+        if (!a || !b || a === b) {
+          sfx.error();
+          return toast('Elige dos personas distintas.', 'error');
+        }
+        if (isForbidden(a, b, exclusions)) {
+          sfx.error();
+          return toast('Esa exclusión ya está añadida.', 'error');
+        }
+        exclusions.push([a, b]);
+        sfx.pop(false);
+        renderExclusions();
+      });
+
+      exclList.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-del-excl]');
+        if (!b) return;
+        exclusions.splice(Number(b.dataset.delExcl), 1);
+        sfx.pop(true);
+        renderExclusions();
+      });
+
+      btnCreate.addEventListener('click', () => {
+        if (draft.length < 3) {
+          sfx.error();
+          return toast('Añade al menos 3 personas.', 'error');
+        }
+        const assignments = shuffleAssignments(draft, exclusions);
+        if (!assignments) {
+          sfx.error();
+          return toast('No hay combinación posible con tantas exclusiones. Quita alguna.', 'error');
+        }
+        const id = 'r' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+        draw = {
+          id,
+          groupName: groupNameInput.value.trim() || 'Grupo de Reyes',
+          budget: groupBudgetInput.value.trim(),
+          participants: draft.slice(),
+          assignments
+        };
+        setStore(LAST_DRAFT_KEY, JSON.stringify({
+          groupName: groupNameInput.value.trim(),
+          budget: draw.budget,
+          participants: draft.slice(),
+          exclusions: exclusions.slice()
+        }));
+        setStore(DRAW_KEY, JSON.stringify(draw));
+        clearClaim(id);
+        showReadyView();
+        sfx.create();
+      });
+
+      function showReadyView() {
+        readySub.textContent = draw.groupName;
+        statCount.textContent = draw.participants.length + ' personas';
+        statBudget.textContent = draw.budget || 'Libre';
+        shareUrlInput.value = makeUrl(draw);
+        qrContainer.classList.add('hidden');
+        btnToggleQr.textContent = 'Mostrar QR para la mesa';
+        show('ready');
+      }
+
+      btnCopy.addEventListener('click', () => {
+        copyText(shareUrlInput.value).then((ok) => {
+          if (ok) {
+            clearTimeout(copyTimer);
+            btnCopy.textContent = '¡Copiado!';
+            btnCopy.classList.add('copied');
+            sfx.copy();
+            toast('Enlace copiado al portapapeles.', 'success');
+            copyTimer = setTimeout(() => {
+              btnCopy.textContent = 'Copiar';
+              btnCopy.classList.remove('copied');
+            }, 2200);
+          } else {
+            shareUrlInput.select();
+            sfx.error();
+            toast('Cópialo manualmente.', 'error');
+          }
+        });
+      });
+
+      btnWhatsapp.addEventListener('click', () => {
+        const msg = '🎁 ¡Ya está listo el sorteo de *' + draw.groupName + '*!' +
+          (draw.budget ? ' (Presupuesto aprox.: ' + draw.budget + ')' : '') +
+          '\nPulsa el enlace, elige tu nombre y descubre a quién te toca regalar:\n' + shareUrlInput.value;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+      });
+
+      btnToggleQr.addEventListener('click', () => {
+        const willShow = qrContainer.classList.contains('hidden');
+        qrContainer.classList.toggle('hidden', !willShow);
+        btnToggleQr.textContent = willShow ? 'Ocultar QR' : 'Mostrar QR para la mesa';
+        if (willShow) renderRealQR(qrBox, shareUrlInput.value);
+      });
+
+      if (btnDownloadQr) {
+        btnDownloadQr.addEventListener('click', () => {
+          const img = qrBox.querySelector('img');
+          const canvas = qrBox.querySelector('canvas');
+          let dataUrl = '';
+          if (canvas && canvas.toDataURL) {
+            dataUrl = canvas.toDataURL('image/png');
+          } else if (img && img.src) {
+            dataUrl = img.src;
+          }
+          if (!dataUrl) {
+            sfx.error();
+            return toast('No hay un QR válido para descargar.', 'error');
+          }
+          const a = document.createElement('a');
+          a.download = 'qr-amigo-invisible-' + (draw && draw.groupName ? draw.groupName.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'reyes') + '.png';
+          a.href = dataUrl;
+          a.click();
+          sfx.copy();
+          toast('Código QR descargado como imagen.', 'success');
+        });
+      }
+
+      $('btn-open-group').addEventListener('click', () => {
+        if (!draw) return;
+        sfx.confirm();
+        window.location.hash = 'sorteo=' + encode(draw);
+        renderGroup();
+        show('group');
+      });
+
+      // Vista 3: Grupo
+      function renderGroup() {
+        if (!draw) return;
+        const mine = getClaim(draw.id);
+        groupBadge.textContent = '✦ ' + draw.groupName;
+        if (draw.budget) {
+          groupBudgetPill.textContent = 'Presupuesto: ' + draw.budget;
+          groupBudgetPill.classList.remove('hidden');
+        } else {
+          groupBudgetPill.classList.add('hidden');
+        }
+
+        if (mine) {
+          groupTitle.textContent = 'Hola, ' + mine;
+          groupSub.textContent = 'Pulsa tu tarjeta para volver a ver tu Amigo Invisible.';
+          bannerName.textContent = mine;
+          lockBanner.classList.remove('hidden');
+        } else {
+          groupTitle.textContent = '¿Quién eres?';
+          groupSub.textContent = 'Pulsa tu nombre para descubrir a quién te ha tocado regalar.';
+          lockBanner.classList.add('hidden');
+        }
+
+        grid.innerHTML = '';
+        draw.participants.forEach((name, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.style.animationDelay = Math.min(idx * 45, 450) + 'ms';
+          const initial = esc(name.charAt(0).toUpperCase());
+
+          if (mine && mine === name) {
+            btn.className = 'person mine';
+            btn.innerHTML =
+              '<span class="initial">' + initial + '</span>' +
+              '<span class="meta"><div class="name">' + esc(name) + '</div><div class="status">Tu tarjeta · Ver resultado 🔒</div></span>' +
+              '<span class="chevron" aria-hidden="true">→</span>';
+            btn.addEventListener('click', async () => {
+              const storedPin = getPin(draw.id);
+              const storedPasskey = getPasskeyId(draw.id);
+              if (!storedPasskey && storedPin) {
+                const entered = window.prompt('Introduce tu PIN de respaldo para abrir tu tarjeta:');
+                if (await verifyPinValue(draw.id, (entered || '').trim())) return openReveal(name);
+                sfx.error();
+                return toast('PIN incorrecto.', 'error');
+              }
+              const res = await verifyPasskey(draw.id);
+              if (!res.ok) {
+                if (storedPin) {
+                  const entered = window.prompt('Passkey no disponible (' + res.reason + '). Introduce tu PIN de respaldo:');
+                  if (await verifyPinValue(draw.id, (entered || '').trim())) return openReveal(name);
+                  sfx.error();
+                  return toast('PIN incorrecto.', 'error');
+                }
+                sfx.error();
+                toast('No se pudo verificar la passkey (' + res.reason + '). Pide al organizador que libere el dispositivo.', 'error');
+                return;
+              }
+              openReveal(name);
+            });
+          } else if (mine) {
+            btn.className = 'person locked';
+            btn.setAttribute('aria-disabled', 'true');
+            btn.innerHTML =
+              '<span class="initial">' + initial + '</span>' +
+              '<span class="meta"><div class="name">' + esc(name) + '</div><div class="status">Bloqueado</div></span>' +
+              '<span class="chevron" aria-hidden="true">×</span>';
+            btn.addEventListener('click', () => {
+              sfx.error();
+              toast('Este dispositivo está vinculado a ' + mine + '.', 'error');
+            });
+          } else {
+            btn.className = 'person';
+            btn.innerHTML =
+              '<span class="initial" style="background:' + avatarGradient(name) + ';">' + initial + '</span>' +
+              '<span class="meta"><div class="name">' + esc(name) + '</div><div class="status">Disponible · Elegir</div></span>' +
+              '<span class="chevron" aria-hidden="true">›</span>';
+            btn.addEventListener('click', () => openConfirm(name));
+          }
+          grid.appendChild(btn);
+        });
+      }
+
+      // Modales
+      function openConfirm(name) {
+        pendingName = name;
+        $('confirm-name').textContent = name;
+        $('confirm-name-2').textContent = name;
+        const w = getWishes(draw.id);
+        wishInput.value = w[name] || '';
+        pinInput.value = '';
+        if ($('skip-passkey-check')) $('skip-passkey-check').checked = false;
+        sfx.pop(false);
+        modalConfirm.classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        pendingName = null;
+        modalConfirm.classList.add('hidden');
+      }
+
+      $('btn-confirm-no').addEventListener('click', () => { sfx.pop(true); closeConfirm(); });
+      modalConfirm.addEventListener('click', (e) => {
+        if (e.target === modalConfirm) { sfx.pop(true); closeConfirm(); }
+      });
+
+      $('btn-confirm-yes').addEventListener('click', async () => {
+        if (!pendingName || !draw) return;
+        const chosen = pendingName;
+        const pinVal = pinInput.value.trim();
+        const wishVal = wishInput.value.trim();
+        const skipPasskey = $('skip-passkey-check') && $('skip-passkey-check').checked;
+
+        let authModeMsg = 'Dispositivo vinculado a ' + chosen + '.';
+
+        if (skipPasskey) {
+          if (pinVal.length < 4) {
+            sfx.error();
+            return toast('Escribe un PIN de al menos 4 dígitos para usar el modo sin passkey.', 'error');
+          }
+          clearPasskeyId(draw.id);
+          setPin(draw.id, await hashPin(pinVal));
+          authModeMsg = 'Vinculado con PIN de respaldo en este dispositivo.';
+        } else {
+          const res = await registerPasskey(draw.id, chosen);
+          if (!res.ok) {
+            if (pinVal.length >= 4) {
+              clearPasskeyId(draw.id);
+              setPin(draw.id, await hashPin(pinVal));
+              authModeMsg = 'Passkey no disponible (' + res.reason + '); vinculado con PIN de respaldo.';
+            } else {
+              sfx.error();
+              return toast(
+                'No se pudo crear la passkey (' + res.reason + '). Escribe un PIN de 4+ dígitos o marca "Usar solo PIN".',
+                'error'
+              );
+            }
+          } else if (pinVal.length >= 4) {
+            setPin(draw.id, await hashPin(pinVal));
+          }
+        }
+
+        if (wishVal) saveWish(draw.id, chosen, wishVal);
+        setClaim(draw.id, chosen);
+        closeConfirm();
+        renderGroup();
+        toast(authModeMsg, 'success');
+        openReveal(chosen);
+      });
+
+      function setBlurState(blurred) {
+        isBlurred = blurred;
+        revealReceiver.classList.toggle('censored', blurred);
+        btnToggleBlur.textContent = blurred ? '👁️ Mostrar nombre' : '👁️ Ocultar ahora';
+      }
+
+      function openReveal(name) {
+        const receiver = draw.assignments[name];
+        $('reveal-giver').textContent = name;
+        revealReceiver.textContent = receiver;
+        setBlurState(false);
+
+        if (draw.budget) {
+          revealBudgetText.textContent = draw.budget;
+          revealBudgetBox.classList.remove('hidden');
+        } else {
+          revealBudgetBox.classList.add('hidden');
+        }
+
+        const w = getWishes(draw.id);
+        if (w[receiver]) {
+          revealWishText.textContent = w[receiver];
+          revealWishBox.classList.remove('hidden');
+        } else {
+          revealWishBox.classList.add('hidden');
+        }
+
+        modalReveal.classList.remove('hidden');
+        sfx.reveal();
+        launchConfetti();
+      }
+
+      btnToggleBlur.addEventListener('click', () => setBlurState(!isBlurred));
+      revealReceiver.addEventListener('dblclick', () => setBlurState(!isBlurred));
+
+      btnDownloadCard.addEventListener('click', () => {
+        const giver = $('reveal-giver').textContent;
+        const receiver = revealReceiver.textContent;
+        const w = getWishes(draw.id);
+        downloadRevealCard(giver, receiver, draw.groupName, draw.budget, w[receiver] || '');
+      });
+
+      $('btn-reveal-close').addEventListener('click', () => { sfx.pop(true); modalReveal.classList.add('hidden'); });
+      modalReveal.addEventListener('click', (e) => {
+        if (e.target === modalReveal) { sfx.pop(true); modalReveal.classList.add('hidden'); }
+      });
+
+      document.querySelectorAll('[data-open-org]').forEach((b) => {
+        b.addEventListener('click', () => {
+          btnRelease.disabled = !(draw && getClaim(draw.id));
+          sfx.pop(false);
+          modalOrg.classList.remove('hidden');
+        });
+      });
+
+      $('btn-org-close').addEventListener('click', () => { sfx.pop(true); modalOrg.classList.add('hidden'); });
+      modalOrg.addEventListener('click', (e) => {
+        if (e.target === modalOrg) { sfx.pop(true); modalOrg.classList.add('hidden'); }
+      });
+
+      btnRelease.addEventListener('click', () => {
+        if (!draw) return;
+        clearClaim(draw.id);
+        clearPasskeyId(draw.id);
+        clearPin(draw.id);
+        modalOrg.classList.add('hidden');
+        renderGroup();
+        sfx.reset();
+        toast('Dispositivo liberado. Ya puedes elegir otro nombre.', 'success');
+      });
+
+      $('btn-reset').addEventListener('click', () => {
+        if (draw) {
+          clearClaim(draw.id);
+          clearPasskeyId(draw.id);
+          clearPin(draw.id);
+        }
+        delStore(DRAW_KEY);
+        draw = null;
+        draft = [];
+        exclusions = [];
+        groupNameInput.value = '';
+        groupBudgetInput.value = '';
+        participantInput.value = '';
+        window.location.hash = '';
+        modalOrg.classList.add('hidden');
+        renderDraft();
+        show('create');
+        sfx.reset();
+        toast('Sorteo reiniciado. Puedes duplicar la lista anterior con un clic.');
+      });
+
+      // Atajos de teclado: Escape cierra modales, Espacio tapa/muestra resultado
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!modalReveal.classList.contains('hidden')) modalReveal.classList.add('hidden');
+          else if (!modalConfirm.classList.contains('hidden')) closeConfirm();
+          else if (!modalOrg.classList.contains('hidden')) modalOrg.classList.add('hidden');
+        } else if (e.code === 'Space' && !modalReveal.classList.contains('hidden')) {
+          e.preventDefault();
+          setBlurState(!isBlurred);
+        }
+      });
+
+      // Carga inicial respetando #sorteo=... en la URL
+      function load() {
+        const hash = window.location.hash || '';
+        const match = hash.match(/#sorteo=([^&]+)/);
+        if (match && match[1]) {
+          const decoded = decode(match[1]);
+          if (decoded) {
+            draw = decoded;
+            setStore(DRAW_KEY, JSON.stringify(draw));
+            renderGroup();
+            show('group');
+            return;
+          } else {
+            toast('El enlace del sorteo no es válido o está incompleto.', 'error');
+          }
+        }
+
+        const saved = getStore(DRAW_KEY);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.id && Array.isArray(parsed.participants) && parsed.assignments) {
+              draw = parsed;
+              renderGroup();
+              show('group');
+              return;
+            }
+          } catch (_) {}
+        }
+
+        draw = null;
+        renderDraft();
+        show('create');
+      }
+
+      window.addEventListener('hashchange', load);
+      load();
+    })();
+  </script>
+</body>
+</html>
